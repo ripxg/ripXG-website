@@ -6,6 +6,7 @@ summary: >
   Last edition of the year: getting AI agents from pilot to production, what good looks like for an
   AI application, what MAS now expects from FSIs on AI risk, and controlling observability costs at scale.
 status: published
+featured_image: /images/blog/2026-12-22-observability/img1.png
 canonical_url: https://ripxg.com/blog/2026-12-22-december-ai-observability-updates-sre-monitoring-teams
 tweet: >
   A guardrail that cannot decide before the response goes out is monitoring, not protection.
@@ -37,6 +38,8 @@ If your guardrail cannot decide before the response goes out, it is monitoring, 
 
 Real-time guardrails in Splunk Agent Observability: fast, cheap, accurate. Block hallucinations, prompt injection and safety violations, with policy set centrally.
 
+![Real-time guardrails blocking harmful AI outputs in Splunk Agent Observability](/images/blog/2026-12-22-observability/img1.png)
+
 ## Topic 2: Evaluation engineering, and getting business users into the loop
 
 Evaluation engineering treats "is this AI any good?" as a system you build and keep running.
@@ -48,6 +51,8 @@ In my experience, this maturity curve has five phases:
 3. Fine-tuned small language model (cheaper and faster, so you can cover 100% of traffic)
 4. Inline real-time guardrails
 5. Continuous adaptation as data drifts and model providers push updates
+
+![The evaluation engineering lifecycle: create evals, tune, fine-tune SLM-as-judge, guardrail, scale to production](/images/blog/2026-12-22-observability/img2.png)
 
 ### Showcase: Fine-tuned small language models for evals and real-time guardrails
 
@@ -83,9 +88,13 @@ MAS published its final Guidelines on AI Risk Management on 7 October 2026. They
 - High-risk use cases need contingency plans (fallback systems or manual processes), with tested activation protocols for any kill switches
 - The FI stays accountable for third-party AI, including testing it on its own data
 
+![What MAS expects from FSIs: six expectations in plain terms, from governance to proportionality](/images/blog/2026-12-22-observability/img3.png)
+
 Elsewhere: the HKMA announced its ART framework on 15 October 2026, moving from "human in the loop" towards "human on the loop" oversight, with an agentic AI discussion paper to come. Bank Negara Malaysia published its feedback statement on AI in the financial sector in November.
 
 My view: the themes are converging (inventory, materiality, monitoring, intervention), so a program built for MAS is a sensible base to adapt for other markets. Check each regulator's own requirements before assuming it carries across.
+
+![MAS AI risk timeline: guidelines issued Oct 2026, sections applying Oct 2027 and Oct 2028, agentic AI consultation in 2027](/images/blog/2026-12-22-observability/img4.png)
 
 [MAS Guidelines on AI Risk Management for Financial Institutions](https://www.mas.gov.sg/regulation/guidelines/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions)
 
@@ -98,6 +107,8 @@ Open source supports collection and processing but does not deliver enough value
 Recently I have worked with several teams to optimise their MTTD by revising their O11y platform to handle >10,000s of infrastructure monitoring and >5M metrics time series (MTS) for business monitoring. Controlling costs is a fine art for these customers.
 
 My view is that large enterprises mainly want to democratise data to optimise for low mean-time-to-detect (MTTD) and mean-time-to-isolate (MTTI). A platform that can do these can eventually be tied into a human+AI driven platform for fast mean-time-to-resolve (MTTR).
+
+![Unified MELT data fabric: collect, process, and federate data, then analyse and act from dashboards to AI agents](/images/blog/2026-12-22-observability/img5.png)
 
 At Splunk, I've leveraged the following differentiated mechanisms to control costs and maintain predictability:
 
