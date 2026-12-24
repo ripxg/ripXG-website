@@ -1,0 +1,113 @@
+---
+title: "[December] AI & Observability Updates for SRE/Monitoring Teams"
+date: 2026-12-22
+tags: ['observability', 'sre', 'monitoring', 'ai', 'evals', 'guardrails', 'regulation', 'cost-optimization']
+summary: >
+  Last edition of the year: getting AI agents from pilot to production, what good looks like for an
+  AI application, what MAS now expects from FSIs on AI risk, and controlling observability costs at scale.
+status: published
+canonical_url: https://ripxg.com/blog/2026-12-22-december-ai-observability-updates-sre-monitoring-teams
+tweet: >
+  A guardrail that cannot decide before the response goes out is monitoring, not protection.
+  Plus: the eval engineering maturity curve, MAS AI risk guidelines, and controlling observability costs at scale.
+---
+
+To my closest Observability enthusiasts,
+
+Last edition of the year, wrapped up into a gift for you. Three themes dominated my customer conversations this quarter (it's been busy!).
+
+The conversations I've had in the last two months (skip to any relevant topic below):
+
+1. Getting AI agents from pilot to production
+2. "What good looks like" for an AI application, and how to insert business rules
+3. What regulators like MAS now expect from FSIs on AI risk
+4. Controlling Observability costs and the data layer for humans+agents
+
+## Topic 1: Scaling AI in production needs evals and often, real-time guardrails
+
+Most teams I meet can demo an agent. Deploying them in production raises the requirements much higher: how can we ascertain AI/agents are doing the right thing? How can we block incorrect or otherwise undesired AI outputs? First, you need evaluations to measure correctness; second, you need to determine whether the agent needs real-time guardrailing and blocking.
+
+Three constraints decide whether an evaluation or guardrail is practical:
+
+- **Latency.** A frontier LLM judge takes roughly 2 to 5 seconds to return a verdict. This is often too slow to enact on all workflows (like chatbot responses).
+- **Cost.** Judges that write out their reasoning are too expensive to run on everything, so teams sample 1 to 5% of traffic. The failures you miss are the ones that hurt: the leaked account number, the broken policy.
+- **Accuracy.** LLMs are generally about 70% accurate for performing evaluations on AI outputs; tuning them with context can only improve them so much. Teams are seeking 95%+ accuracy.
+
+If your guardrail cannot decide before the response goes out, it is monitoring, not protection.
+
+Real-time guardrails in Splunk Agent Observability: fast, cheap, accurate. Block hallucinations, prompt injection and safety violations, with policy set centrally.
+
+## Topic 2: Evaluation engineering, and getting business users into the loop
+
+Evaluation engineering treats "is this AI any good?" as a system you build and keep running.
+
+In my experience, this maturity curve has five phases:
+
+1. LLM as judge (typically 60 to 70% accurate)
+2. Expert refinement (90 to 95%)
+3. Fine-tuned small language model (cheaper and faster, so you can cover 100% of traffic)
+4. Inline real-time guardrails
+5. Continuous adaptation as data drifts and model providers push updates
+
+### Showcase: Fine-tuned small language models for evals and real-time guardrails
+
+Splunk Agent Observability now offers Eval-G1, small language models built for one job: scoring agent interactions.
+
+Eval-G1 returns its verdict as a single token with a calibrated probability, so the result is fast and repeatable.
+
+- About a third of a second per verdict, up to 14x faster than a frontier judge
+- Up to 98% lower cost, which moves you from sampling to grading 100% of traffic
+- Deterministic scores: same input, same answer
+- The same evaluator can run as an inline guardrail, for example against PII, PHI and PCI leakage, tool misuse and prompt injection
+
+### Where I'd start
+
+1. Pick one customer-facing or high-materiality use case
+2. Begin with the three failure modes that would hurt most, and get those accurate before widening
+3. Run the guardrail in monitor mode first, and compare the custom evaluator with your current LLM judge on your own data
+4. Start the AI inventory now. Instrumented traces show which agents and models are actually being called, including ones nobody registered
+
+If you'd like a walkthrough or demo for your team, let me know. The Observability Cloud Free Edition (up to 15 hosts) is a quick way to get hands-on.
+
+## Topic 3: Regulatory guidelines (eg MAS), and why the rest of Asia will follow
+
+MAS published its final Guidelines on AI Risk Management on 7 October 2026. They cover generative AI and AI agents and apply to all FSIs. Here is my summary of the regulatory requirements:
+
+- From 7 October 2027: board oversight, AI inventory, risk materiality assessment
+- From 7 October 2028: AI lifecycle controls and capability and capacity
+- 2027: MAS intends to consult on additional guidance for agentic AI
+
+- Risk materiality is judged on impact, complexity and reliance (how much autonomy the AI has)
+- Post-deployment monitoring needs defined metrics with acceptable thresholds
+- Human oversight must include escalation when pre-defined conditions are met
+- High-risk use cases need contingency plans (fallback systems or manual processes), with tested activation protocols for any kill switches
+- The FI stays accountable for third-party AI, including testing it on its own data
+
+Elsewhere: the HKMA announced its ART framework on 15 October 2026, moving from "human in the loop" towards "human on the loop" oversight, with an agentic AI discussion paper to come. Bank Negara Malaysia published its feedback statement on AI in the financial sector in November.
+
+My view: the themes are converging (inventory, materiality, monitoring, intervention), so a program built for MAS is a sensible base to adapt for other markets. Check each regulator's own requirements before assuming it carries across.
+
+[MAS Guidelines on AI Risk Management for Financial Institutions](https://www.mas.gov.sg/regulation/guidelines/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions)
+
+## Topic 4: Controlling Observability Costs at Scale
+
+Many of our customers now expect a unified platform for Metrics, Events, Logs and Traces (MELT) to support Observability and fast root cause analysis, whether it is by humans or agents in future. To achieve this, we need to look at efficient processing, storage, and access of this data in a unified platform that can leverage MCPs and/or federated search.
+
+Open source supports collection and processing but does not deliver enough value to large enterprises that struggle to handle siloed data and distributed teams. On top of this, the cost of processing and storing this data is a big question mark: how can it be done efficiently to optimise for outcomes?
+
+Recently I have worked with several teams to optimise their MTTD by revising their O11y platform to handle >10,000s of infrastructure monitoring and >5M metrics time series (MTS) for business monitoring. Controlling costs is a fine art for these customers.
+
+My view is that large enterprises mainly want to democratise data to optimise for low mean-time-to-detect (MTTD) and mean-time-to-isolate (MTTI). A platform that can do these can eventually be tied into a human+AI driven platform for fast mean-time-to-resolve (MTTR).
+
+At Splunk, I've leveraged the following differentiated mechanisms to control costs and maintain predictability:
+
+- Average infra host count as opposed to P99 (significant difference for many)
+- Up to 40 containers supported for each host license
+- Annual agreed sizing vs monthly usage-based billing
+- Bundled capabilities like Digital Experience Analytics, Session Replay, Runtime Security and Agent Observability without additional cost
+
+Thank you for a big year. Have a great holiday and new year period.
+
+I'll see you in 2027. Speak soon!
+
+*Originally published on [LinkedIn](https://www.linkedin.com/pulse/december-ai-observability-updates-sremonitoring-teams-jeff-chau-2dzlc).*
