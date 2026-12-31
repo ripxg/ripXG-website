@@ -36,7 +36,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
 
   return (
     <div className="flex items-center gap-3 flex-wrap">
-      <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Share:</span>
+      <span className="text-sm font-medium muted">Share:</span>
 
       {/* Twitter/X */}
       <a
@@ -44,7 +44,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on X (Twitter)"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-black text-white hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 text-sm font-medium rounded-full bg-black text-white hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
       >
         <svg
           aria-hidden="true"
@@ -64,7 +64,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on LinkedIn"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-[#0077B5] text-white hover:bg-[#006399] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 text-sm font-medium rounded-full bg-[#0077B5] text-white hover:bg-[#006399] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
       >
         <svg
           aria-hidden="true"
@@ -82,7 +82,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
       <button
         onClick={copyLink}
         aria-label="Copy link to clipboard"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 text-sm font-medium rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
       >
         {copied ? (
           <>

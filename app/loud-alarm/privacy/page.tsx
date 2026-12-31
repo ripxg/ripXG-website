@@ -7,15 +7,15 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main className="max-w-2xl mx-auto px-6 py-16">
+    <div className="max-w-2xl mx-auto px-6 py-16">
       <h1 className="text-3xl font-bold mb-2">Privacy Policy — Loud Alarm</h1>
-      <p className="text-sm text-gray-500 mb-8">Effective Date: May 22, 2026</p>
+      <p className="text-sm muted mb-8">Effective Date: May 22, 2026</p>
 
       <p className="mb-4">
         Loud Alarm does not collect, store, or transmit any personal data.
       </p>
 
-      <ul className="list-disc list-inside space-y-1 mb-6 text-gray-700">
+      <ul className="list-disc list-inside space-y-1 mb-6">
         <li>No analytics</li>
         <li>No advertising identifiers</li>
         <li>No personal information</li>
@@ -28,12 +28,12 @@ export default function PrivacyPolicy() {
         by Apple through the App Store.
       </p>
 
-      <p className="text-gray-600">
+      <p className="muted">
         <strong>Contact:</strong>{" "}
         <a href="mailto:jeff@ripxg.com" className="underline">
           jeff@ripxg.com
         </a>
       </p>
-    </main>
+    </div>
   );
 }

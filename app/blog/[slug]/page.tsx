@@ -1,17 +1,18 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { decodeHtmlEntities } from '@/lib/html-entities';
 import { markdownToHtml } from '@/lib/markdown';
-import { getRelatedPosts } from '@/lib/blog';
+import { cleanSummary, formatDate, getRelatedPosts, toIsoDate } from '@/lib/blog';
+import { LINKS, SITE_URL } from '@/lib/site';
 import ShareButtons from './ShareButtons';
 import RelatedPosts from './RelatedPosts';
 
 const blogDir = path.join(process.cwd(), 'content', 'blog');
-const SITE_URL = 'https://ripxg.com';
+
+export const dynamicParams = false;
 
 export async function generateMetadata({
   params,
@@ -22,9 +23,7 @@ export async function generateMetadata({
   const post = getBlogPost(slug);
   if (!post) return {};
 
-  const description = post.summary
-    ? post.summary.replace(/\[&hellip;\]/g, '…').trim()
-    : `${post.title} — ripXG`;
+  const description = post.summary || `${post.title} — ripXG`;
 
   const ogImageUrl = post.featuredImage
     ? post.featuredImage.startsWith('http')
@@ -33,7 +32,7 @@ export async function generateMetadata({
     : `${SITE_URL}/og?title=${encodeURIComponent(post.title)}&description=${encodeURIComponent(description.substring(0, 120))}`;
 
   return {
-    title: `${post.title} | ripXG`,
+    title: post.title,
     description,
     openGraph: {
       title: post.title,
@@ -41,7 +40,7 @@ export async function generateMetadata({
       url: `${SITE_URL}/blog/${slug}`,
       type: 'article',
       publishedTime: post.date,
-      authors: ['Jeff'],
+      authors: ['Jeff Chau'],
       images: [
         {
           url: ogImageUrl,
@@ -85,10 +84,10 @@ function getBlogPost(slug: string) {
   return {
     slug,
     title: decodeHtmlEntities(data.title || ''),
-    date: data.date,
-    dateModified: data.date_modified || data.date,
+    date: toIsoDate(data.date),
+    dateModified: toIsoDate(data.date_modified || data.date),
     author: data.author || 'Jeff Chau',
-    summary: data.summary ? decodeHtmlEntities(data.summary) : undefined,
+    summary: data.summary ? cleanSummary(data.summary) : undefined,
     featuredImage: data.featured_image || null,
     tags: data.tags || [],
     content,
@@ -109,9 +108,7 @@ export default async function BlogPostPage({
   }
 
   const relatedPosts = getRelatedPosts(slug, post.tags);
-  const description = post.summary
-    ? post.summary.replace(/\[&hellip;\]/g, '…').trim()
-    : `${post.title} — ripXG`;
+  const description = post.summary || `${post.title} — ripXG`;
 
   const imageUrl = post.featuredImage
     ? post.featuredImage.startsWith('http')
@@ -129,6 +126,7 @@ export default async function BlogPostPage({
     author: {
       '@type': 'Person',
       name: post.author,
+      url: `${SITE_URL}/about`,
     },
     image: imageUrl,
     url: `${SITE_URL}/blog/${slug}`,
@@ -148,71 +146,46 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <article className="min-h-screen bg-white dark:bg-purple-950">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <Link href="/blog" className="text-purple-600 dark:text-purple-400 hover:text-gold-500 dark:hover:text-gold-400 mb-8 inline-block font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 min-h-[44px] inline-flex items-center">
-          ← Back to articles
-        </Link>
-
-        <header className="mb-8">
-          <time
-            dateTime={post.date}
-            className="text-sm text-purple-500 dark:text-purple-400 mb-4 block font-medium"
-          >
-            {new Date(post.date).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </time>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900 dark:text-white leading-tight text-balance">
-            {post.title}
-          </h1>
-
-          {post.tags && post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {post.tags.map((tag: string) => (
-                <span
-                  key={tag}
-                  className="px-4 py-1.5 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-sm rounded-full font-medium"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-
+      <article className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 md:py-16">
+        <header className="mb-10">
+          <p className="muted text-sm">
+            {post.author}, <time dateTime={post.date}>{formatDate(post.date)}</time>
+          </p>
+          <h1 className="h1 mt-4">{post.title}</h1>
           {post.wordpressUrl && (
             <a
               href={post.wordpressUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-purple-600 dark:text-purple-400 hover:text-gold-500 dark:hover:text-gold-400 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 min-h-[44px] inline-flex items-center"
+              className="text-link mt-4 inline-flex min-h-[44px] items-center"
             >
-              Original post on WordPress →
+              Original post on WordPress
             </a>
           )}
-
-          <div className="mt-6">
-            <ShareButtons url={`${SITE_URL}/blog/${slug}`} title={post.title} />
-          </div>
         </header>
 
-          <div className="article-content prose prose-lg prose-purple dark:prose-invert max-w-none
-            prose-headings:text-balance
-            prose-p:text-pretty
-            prose-a:text-purple-600 dark:prose-a:text-purple-400 prose-a:no-underline hover:prose-a:underline prose-a:focus-visible:outline-2 prose-a:focus-visible:outline-offset-2 prose-a:focus-visible:outline-gold-500
-            prose-blockquote:border-l-gold-500 prose-blockquote:bg-purple-50 dark:prose-blockquote:bg-purple-900
-            prose-strong:font-bold">
-            <div dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content) }} />
-          </div>
+        <div className="article-content" dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content) }} />
 
-          <div className="mt-10 pt-8 border-t border-purple-100 dark:border-purple-800">
-            <ShareButtons url={`${SITE_URL}/blog/${slug}`} title={post.title} />
+        <aside className="mt-14 rounded-lg bg-purple-950 p-6 text-white sm:p-8">
+          <h2 className="text-2xl font-bold">Get the next one by email</h2>
+          <p className="mt-2 max-w-[50ch] text-pretty text-purple-100">
+            I write about AI control, evals and observability. It’s free, and you can unsubscribe anytime.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-4">
+            <a href={LINKS.newsletter} className="btn btn-gold">
+              Subscribe
+            </a>
+            <a href={LINKS.linkedin} className="btn btn-outline">
+              Follow on LinkedIn
+            </a>
           </div>
+        </aside>
 
-          <RelatedPosts posts={relatedPosts} />
+        <div className="mt-10">
+          <ShareButtons url={`${SITE_URL}/blog/${slug}`} title={post.title} />
         </div>
+
+        <RelatedPosts posts={relatedPosts} />
       </article>
     </>
   );

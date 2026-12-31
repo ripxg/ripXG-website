@@ -1,6 +1,6 @@
 # ripXG-website
 
-Personal brand website and blog for Jeff Chau - Observability Advisor & AI Agent Specialist.
+Personal brand website and blog for Jeff Chau - writing on AI control, evals and observability.
 
 ## Tech Stack
 
@@ -14,8 +14,8 @@ Personal brand website and blog for Jeff Chau - Observability Advisor & AI Agent
 
 - Blog with migrated WordPress posts
 - About page
+- Contact form (EmailJS)
 - Newsletter signup (Substack integration)
-- Sahil Bloom-inspired clean design
 - Dark mode support
 
 ## Development
