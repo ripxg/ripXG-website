@@ -1,4 +1,5 @@
-export const SITE_URL = 'https://ripxg.com';
+// The bare domain redirects here, and link preview crawlers don't always follow redirects.
+export const SITE_URL = 'https://www.ripxg.com';
 export const SITE_TITLE = 'ripXG | AI control, evals and observability';
 export const SITE_DESCRIPTION =
   'Jeff Chau on getting AI agents into production and keeping them under control: evals, guardrails, observability and what regulators in Asia expect.';

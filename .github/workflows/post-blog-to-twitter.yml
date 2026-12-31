@@ -7,6 +7,14 @@ on:
     paths:
       - 'content/blog/**/*.mdx'
       - 'content/blog/**/*.md'
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'Article to post, e.g. content/blog/2026-12-31-my-post.mdx'
+        required: true
+      replace_tweet_id:
+        description: 'Tweet to delete once the new one is up (optional)'
+        required: false
 
 jobs:
   post-to-twitter:
@@ -26,6 +34,7 @@ jobs:
 
       - name: Get new blog files
         id: changed
+        if: github.event_name == 'push'
         run: |
           # For merge commits, compare against the merge base of both parents
           if git rev-parse HEAD^2 >/dev/null 2>&1; then
@@ -45,15 +54,28 @@ jobs:
           } >> $GITHUB_OUTPUT
 
       - name: Post to Twitter/X
-        if: steps.changed.outputs.files != ''
+        if: github.event_name == 'push' && steps.changed.outputs.files != ''
         env:
           TWITTER_API_KEY: ${{ secrets.TWITTER_API_KEY }}
           TWITTER_API_SECRET: ${{ secrets.TWITTER_API_SECRET }}
           TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
           TWITTER_ACCESS_SECRET: ${{ secrets.TWITTER_ACCESS_SECRET }}
         run: |
+          FAILED=0
           while IFS= read -r FILE; do
             [ -z "$FILE" ] && continue
             echo "Posting $FILE..."
-            npx tsx scripts/post-to-twitter.ts "$FILE" || echo "Failed for $FILE, continuing..."
+            npx tsx scripts/post-to-twitter.ts "$FILE" || { echo "Failed for $FILE, continuing..."; FAILED=1; }
           done <<< "${{ steps.changed.outputs.files }}"
+          exit $FAILED
+
+      - name: Post one article
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TWITTER_API_KEY: ${{ secrets.TWITTER_API_KEY }}
+          TWITTER_API_SECRET: ${{ secrets.TWITTER_API_SECRET }}
+          TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
+          TWITTER_ACCESS_SECRET: ${{ secrets.TWITTER_ACCESS_SECRET }}
+          FILE: ${{ inputs.file }}
+          REPLACE_TWEET_ID: ${{ inputs.replace_tweet_id }}
+        run: npx tsx scripts/post-to-twitter.ts "$FILE"
