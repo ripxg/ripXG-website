@@ -3,8 +3,8 @@ const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   images: { formats: ['image/avif', 'image/webp'] },
   async redirects() {
-    // Retired product pages. Published articles still link to these addresses.
-    return ['/orion-ai', '/get-started', '/demo'].map((source) => ({
+    // Retired pages. Published articles and /orion-ai still link to /get-started.
+    return ['/get-started', '/demo'].map((source) => ({
       source,
       destination: '/contact',
       permanent: false,

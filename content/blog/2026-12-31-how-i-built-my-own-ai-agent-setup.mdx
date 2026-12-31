@@ -1,0 +1,75 @@
+---
+title: "How I built my own AI agent setup"
+date: 2026-12-31
+tags: ['ai', 'agents', 'ai-agents', 'security', 'zero-trust', 'automation']
+summary: >
+  I run a small team of AI agents on infrastructure I control. Here is how it fits together: one coordinator,
+  specialists with narrow access, a shared board, and a person who can step in.
+status: published
+canonical_url: https://ripxg.com/blog/2026-12-31-how-i-built-my-own-ai-agent-setup
+tweet: >
+  I run a small team of AI agents on infrastructure I control.
+
+  One coordinator, specialists with narrow access, a shared board, and a person who can step in. Here is how it fits together.
+---
+
+I call my agent setup Orion, after the agent that coordinates it. It handles email, content, code and monitoring for my own projects, and it runs on a server I rent for a few euros a month.
+
+People ask how it works more often than they ask what it does. So here is the whole thing, including the parts I would think about first if I were starting again.
+
+## The three things I wanted to avoid
+
+I could have paid for a few AI tools and stopped there. Three things put me off.
+
+- **Not knowing where data goes.** Agents read email, calendars and documents. I wanted to decide which services see that data, one connection at a time.
+- **Lock-in.** Once your workflows live inside one platform, leaving it is expensive. I wanted to be able to swap the model, the host or the tools.
+- **No way to trace a mistake.** When an agent gets something wrong, I want to see what it did and why. A chat window doesn't give you that.
+
+## One coordinator and a few specialists
+
+I started with one agent that did everything. It was slow, and it had access to far too much.
+
+Now Orion plans and delegates, and specialists do the work. A backend engineer has the code repositories and test suites. A content engineer has the blog and research tools. A marketing lead has the social channels. Each one runs in its own sandbox with only the tools its job needs.
+
+That split is mostly about security. The content agent reads web pages all day, and any of them could contain instructions meant to hijack it. If that happens, it can write me a bad blog post. It can't deploy code or send messages as me.
+
+I wrote more about the split in [Coordinating AI agent teams](/blog/2026-02-08-coordinating-ai-agent-teams).
+
+## One board for all the work
+
+The agents don't talk to each other directly. Every task lives on a shared board, using an open source tool called [Paperclip](https://paperclip.ing). Agents wake on a schedule, check the board, do the work, update the task and go back to sleep.
+
+On one screen I can see projects, tasks, agents and what they cost. It is also the audit trail: who did what, when, and who asked for it. Each agent has a monthly budget and stops when it reaches it, so a loop at 2 AM can't become a surprise bill.
+
+## Access is granted one tool at a time
+
+The security rule is simple to say and tedious to follow: nothing gets blanket access.
+
+- Every tool connection is explicit, and every permission is scoped to one agent's job.
+- The gateway isn't open to the internet. Requests without valid credentials are rejected before they reach it. The details are in my [Cloudflare Tunnel write-up](/blog/2026-09-28-private-ai-stack-cloudflare-tunnel).
+- Only the coordinator can message me, and I reach it through a channel tied to my own account.
+
+This reduces the risk. It doesn't remove it. An agent connected to Gmail still depends on Gmail's security, and a prompt sent to a hosted model still leaves my server. Anyone who tells you their agents carry no risk hasn't connected them to anything useful.
+
+## The tools it connects to
+
+It works with what I already use: Gmail and Google Calendar for the day to day, Telegram for talking to me, GitHub for code, Vercel and Railway for hosting. If a tool has an API, an agent can usually be given a narrow slice of it.
+
+The full list, with costs, is in [The $10/Month AI Business Stack](/blog/2026-04-05-ai-business-stack).
+
+## Keeping it running
+
+This took the most time. Models go down, tokens expire and agents sometimes stop without saying anything. So there are retries, fallback models, and a plain script that watches my sites and only calls an agent when something breaks.
+
+None of that shows up in a demo. It is the difference between trying an agent and relying on one. [Most of the work is plumbing](/blog/2026-05-08-unsexy-truth-ai-agents-plumbing) covers it properly.
+
+## If you're building your own
+
+1. Start with one repetitive job that annoys you, and get that working before you add a second.
+2. Decide what each agent must never be able to do, then set its access to match.
+3. Put the work somewhere you can see it. If you can't tell what an agent did yesterday, you aren't ready to add another.
+4. Keep a person on anything that is hard to undo.
+
+## Want to compare notes?
+
+If you're planning something similar, or yours has started to misbehave, I'm happy to talk it through. [Send me a message](/contact) and tell me what you're trying to get an agent to do.

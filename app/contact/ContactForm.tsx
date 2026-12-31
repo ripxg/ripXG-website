@@ -5,10 +5,10 @@ import { LINKS } from '@/lib/site';
 
 const TOPICS = [
   'AI evals and guardrails',
+  'Setting up AI agents',
   'Observability for AI agents',
   'Observability strategy and cost',
   'AI risk and regulation',
-  'Speaking or writing',
   'Something else',
 ];
 
