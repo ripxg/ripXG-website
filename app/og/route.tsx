@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     (
       <div
         style={{
-          background: 'linear-gradient(135deg, #1a0533 0%, #2d0a52 50%, #1a0533 100%)',
+          background: '#150b26',
           width: '100%',
           height: '100%',
           display: 'flex',
@@ -26,12 +26,12 @@ export async function GET(request: NextRequest) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
-              background: '#f4c430',
+              background: '#fbbf24',
               borderRadius: '8px',
               padding: '6px 14px',
               fontSize: '18px',
               fontWeight: 700,
-              color: '#1a0533',
+              color: '#150b26',
               letterSpacing: '-0.5px',
             }}
           >
@@ -77,15 +77,15 @@ export async function GET(request: NextRequest) {
         {/* Bottom */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ color: '#a78bca', fontSize: '20px' }}>
-            AI · Automation · Business
+            AI control · Evals · Observability
           </div>
           <div
             style={{
-              background: 'rgba(244, 196, 48, 0.15)',
-              border: '1px solid rgba(244, 196, 48, 0.4)',
+              background: 'rgba(251, 191, 36, 0.15)',
+              border: '1px solid rgba(251, 191, 36, 0.4)',
               borderRadius: '100px',
               padding: '8px 20px',
-              color: '#f4c430',
+              color: '#fbbf24',
               fontSize: '18px',
               fontWeight: 600,
             }}

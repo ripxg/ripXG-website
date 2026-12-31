@@ -2,7 +2,7 @@
 title: "The unsexy truth about AI agents: most of the work is plumbing"
 date: 2026-05-08
 summary: >
-  Everyone talks about AI prompts and smart models. Nobody talks about what actually makes agents work reliably: retry logic, error handling, failover chains, and the endless wiring that keeps everything from falling apart at 3 AM. Here's what I've learned running AI agents in production for months, and why most businesses shouldn't build this themselves.
+  Everyone talks about AI prompts and smart models. Nobody talks about what actually makes agents work reliably: retry logic, error handling, failover chains, and the endless wiring that keeps everything from falling apart at 3 AM. Here's what I've learned running AI agents in production for months, and what it takes to manage that stack yourself.
 status: published
 canonical_url: https://ripxg.com/blog/2026-05-08-unsexy-truth-ai-agents-plumbing
 platforms:
@@ -18,8 +18,8 @@ featured_image: ""
 project_links:
   - name: OpenClaw
     url: https://github.com/openclaw/openclaw
-  - name: Orion AI
-    url: https://ripxg.com/orion-ai
+  - name: How I built my own AI agent setup
+    url: https://ripxg.com/blog/2026-12-31-how-i-built-my-own-ai-agent-setup
 ---
 
 I spend more time writing code for what happens when things fail than for what happens when they work.
@@ -123,16 +123,14 @@ When I talk to business owners about AI, the conversation usually starts with: "
 
 That's the bar. Can it do the task reliably, recover from failures, and tell me when it can't.
 
-Most businesses shouldn't build this themselves. The plumbing is complex, boring, and critical. The worst combination. Exactly the kind of thing you want someone else to manage so you can focus on your actual business.
+You don't need to buy a managed service to get there. My recommendation is a self-managed AI stack: an open source agent framework on a small server you control, connected to your own accounts, with models you can swap when prices or quality change.
 
-That's why I built [Orion AI](/orion-ai). You get the same infrastructure I've described in this post, the failover chains, the retry policies, the multi-model routing, the monitoring, the session management, without touching any of it.
+Be honest about the work, though. The failover chains, retry policies, model routing, monitoring and session management in this post become your job. Start with one workflow, get its failure handling right, and add the next one only when the first runs without you checking on it.
 
-You tell us what you need: website management, admin automation, marketing content, reporting, inbound communications. We configure the agents, wire the integrations, and keep the system running. Your data stays on infrastructure you control. The AI connects to your accounts, your Gmail, your Google Calendar, your website. Not ours.
+What you get in return is control. Your data stays on infrastructure you chose, you can see what every agent did, and no vendor can change the terms on you. I've written up [how I built my own setup](/blog/2026-12-31-how-i-built-my-own-ai-agent-setup) if you want a starting point.
 
-If something breaks at 3 AM, we see it before you do.
-
-The models will keep getting smarter. The plumbing will keep getting more complex. You shouldn't have to care about either.
+The models will keep getting smarter. The plumbing will keep getting more complex. A stack you run yourself lets you deal with both on your own terms.
 
 ---
 
-Want to explore what an AI agent could handle for your business? [Get started with Orion AI](/orion-ai) or [reach out](/get-started) and tell us what you need.
+Planning a self-managed stack of your own? [Send me a message](/contact) and tell me what you want it to handle.

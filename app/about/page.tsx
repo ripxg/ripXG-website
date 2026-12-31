@@ -1,84 +1,75 @@
-import Link from "next/link";
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { LINKS, pageMetadata, personJsonLd } from '@/lib/site';
+
+export const metadata: Metadata = pageMetadata(
+  'About Jeff Chau',
+  'Jeff Chau works in observability across ASEAN and writes about AI control, evals and guardrails.',
+  '/about'
+);
+
+const work = [
+  {
+    href: '/blog/2026-03-19-built-bag-hunter-with-ai-agents',
+    title: 'Bag Hunter',
+    desc: 'A real product with a database, live UI and price alerts, built with AI agents instead of a dev team. The write-up includes what went wrong.',
+  },
+  {
+    href: 'https://github.com/ripxg/better-claw',
+    title: 'Better Claw',
+    desc: 'An open library of scheduled prompts that help an agent reflect and improve.',
+  },
+  {
+    href: '/blog/2026-03-29-synthetic-tests-openclaw',
+    title: 'Synthetic tests for agents',
+    desc: 'A monitoring pattern that calls an agent only when something breaks, published as a reusable skill.',
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-purple-950">
-      <div className="max-w-4xl mx-auto px-6 py-12">
-        <Link
-          href="/"
-          className="text-purple-600 dark:text-purple-400 hover:text-gold-500 dark:hover:text-gold-400 mb-8 inline-block font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 min-h-[44px] inline-flex items-center"
-        >
-          ← Back to home
-        </Link>
-
-        <h1 className="text-5xl font-bold mb-10 text-gray-900 dark:text-white text-balance">
-          About
-        </h1>
-
-        <div className="prose prose-lg prose-purple dark:prose-invert max-w-none prose-headings:text-balance prose-p:text-pretty">
-          <p className="text-xl mb-8 leading-relaxed text-pretty">
-            I'm ripXG (Jeff Chau), a tech enthusiast focused on making technology simple -
-            so that anyone can do more (and fast) with tech hacks.
+    <div className="wrap section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <h1 className="h1">I’m Jeff Chau</h1>
+      <div className="mt-8 grid gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20">
+        <div className="max-w-[65ch] space-y-5 text-pretty text-lg leading-relaxed">
+          <p>
+            I spend my days with SRE, platform and application teams across ASEAN, talking about what is running in
+            production and how they know it works. Lately most of those conversations are about AI: how to get an agent
+            past the pilot, and how to prove it is doing the right thing.
           </p>
-
-          <div className="bg-purple-50 dark:bg-purple-900 rounded-xl p-8 my-10 border-l-4 border-gold-500">
-            <h2 className="text-2xl font-bold mb-6 text-purple-700 dark:text-purple-300 text-balance">
-              What I Do
-            </h2>
-            <ul className="space-y-3 mb-0">
-              <li className="flex items-start">
-                <span className="text-gold-500 dark:text-gold-400 mr-3 text-xl font-semibold">✓</span>
-                <span>Talk about technology every day</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-gold-500 dark:text-gold-400 mr-3 text-xl font-semibold">✓</span>
-                <span>Build tools and systems that scale</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-gold-500 dark:text-gold-400 mr-3 text-xl font-semibold">✓</span>
-                <span>Experiment with AI agents and automation everywhere</span>
-              </li>
-            </ul>
-          </div>
-
-          <h2 className="text-2xl font-bold mb-4 text-purple-700 dark:text-purple-300 mt-10 text-balance">
-            Writing
-          </h2>
-          <p className="mb-4 text-lg text-pretty">
-            This blog is where I write about:
+          <p>
+            I also build and run agents myself. That is where most of my opinions come from, including the ones about
+            retries, cost and monitoring that only make sense after something has failed at 3 AM.
           </p>
-          <ul className="space-y-2">
-            <li className="pl-6 border-l-2 border-gold-400 dark:border-gold-600">
-              Using technology to make life 2-10x better
-            </li>
-            <li className="pl-6 border-l-2 border-gold-400 dark:border-gold-600">
-              AI agent development and monitoring
-            </li>
-            <li className="pl-6 border-l-2 border-gold-400 dark:border-gold-600">
-              Building systems in public
-            </li>
-            <li className="pl-6 border-l-2 border-gold-400 dark:border-gold-600">
-              Writing itself
-            </li>
-          </ul>
-
-          <div className="bg-gradient-to-r from-purple-600 to-gold-500 rounded-xl p-8 my-10 text-white shadow-lg">
-            <h2 className="text-2xl font-bold mb-4 text-balance">
-              Professionally? Also a tech enthusiast (currently: Observability Sales at Splunk)
-            </h2>
-            <p className="text-lg mb-4 text-pretty">
-              Feel free to reach out via LinkedIn.
-            </p>
-            <a
-              href="https://www.linkedin.com/in/jeff-chau/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block bg-white text-purple-700 hover:bg-purple-50 px-6 py-3 rounded-lg font-semibold transition-colors shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
-            >
-              Connect on LinkedIn →
+          <p>ripXG is where I write it down, so you can skip a few of the mistakes.</p>
+          <h2 className="pt-4 text-2xl font-bold">Where I work</h2>
+          <p>
+            I work in observability sales at Splunk, and some articles cover Splunk products. This site is personal
+            and the views are my own. I say where I work so you can weigh my advice accordingly.
+          </p>
+          <div className="flex flex-wrap gap-4 pt-4">
+            <a href={LINKS.linkedin} className="btn btn-solid">
+              Connect on LinkedIn
             </a>
+            <Link href="/contact" className="btn btn-quiet">
+              Send me a message
+            </Link>
           </div>
         </div>
+        <section>
+          <h2 className="text-2xl font-bold">Things I’ve built</h2>
+          <ul className="mt-4 divide-y divide-purple-200 border-y border-purple-200 dark:divide-purple-800 dark:border-purple-800">
+            {work.map(({ href, title, desc }) => (
+              <li key={title} className="py-5">
+                <Link href={href} className="text-link text-lg">
+                  {title}
+                </Link>
+                <p className="muted mt-1 text-pretty">{desc}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

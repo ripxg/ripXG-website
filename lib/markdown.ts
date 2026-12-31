@@ -1,3 +1,41 @@
+import { publicImageSize } from './image-size';
+
+const SITE_ORIGIN = /^https?:\/\/(www\.)?ripxg\.com(?=\/|$)/;
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function headingId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/['‘’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Links within the site stay in the same tab; other sites open in a new one. */
+function renderLink(url: string, label: string): string {
+  const internal = url.startsWith('/') || url.startsWith('#') || SITE_ORIGIN.test(url);
+  return internal
+    ? `<a href="${url}">${label}</a>`
+    : `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+}
+
+/** Local images go through the Next.js optimizer and reserve their space up front. */
+function renderImage(src: string, alt: string): string {
+  const size = publicImageSize(src);
+  const safeAlt = escapeHtml(alt);
+  const caption = alt ? `<figcaption>${safeAlt}</figcaption>` : '';
+  if (!size) {
+    return `<figure><img src="${src}" alt="${safeAlt}" loading="lazy" decoding="async" />${caption}</figure>`;
+  }
+  const optimized = (w: number) => `/_next/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=75`;
+  const srcset = [640, 828, 1200, 1920].map((w) => `${optimized(w)} ${w}w`).join(', ');
+  return `<figure><img src="${optimized(1200)}" srcset="${srcset}" sizes="(min-width: 768px) 720px, 100vw" width="${size.width}" height="${size.height}" alt="${safeAlt}" loading="lazy" decoding="async" />${caption}</figure>`;
+}
+
 /**
  * Converts markdown content to HTML with proper formatting
  * Handles paragraphs, headings, lists, links, and blockquotes
@@ -13,6 +51,16 @@ export function markdownToHtml(markdown: string): string {
   let listType: 'ul' | 'ol' | null = null;
   let inBlockquote = false;
   let currentParagraph: string[] = [];
+  let codeBlock: string[] | null = null;
+  const usedIds = new Map<string, number>();
+
+  function heading(level: number, text: string) {
+    const base = headingId(text) || 'section';
+    const seen = usedIds.get(base) ?? 0;
+    usedIds.set(base, seen + 1);
+    const id = seen ? `${base}-${seen + 1}` : base;
+    result.push(`<h${level} id="${id}">${processInlineMarkdown(text)}</h${level}>`);
+  }
   
   function flushParagraph() {
     if (currentParagraph.length > 0) {
@@ -46,6 +94,32 @@ export function markdownToHtml(markdown: string): string {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
+
+    // Fenced code: keep every line as written until the closing fence
+    if (trimmed.startsWith('```')) {
+      if (codeBlock) {
+        result.push(`<pre tabindex="0"><code>${escapeHtml(codeBlock.join('\n'))}</code></pre>`);
+        codeBlock = null;
+      } else {
+        flushParagraph();
+        flushList();
+        flushBlockquote();
+        codeBlock = [];
+      }
+      continue;
+    }
+    if (codeBlock) {
+      codeBlock.push(line);
+      continue;
+    }
+
+    if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+      flushParagraph();
+      flushList();
+      flushBlockquote();
+      result.push('<hr />');
+      continue;
+    }
     
     // Empty line - flush current paragraph/list/blockquote
     if (!trimmed || trimmed.length === 0) {
@@ -63,7 +137,7 @@ export function markdownToHtml(markdown: string): string {
       flushBlockquote();
       const text = trimmed.replace(/^####\s+/, '').trim();
       if (text) {
-        result.push(`<h4>${processInlineMarkdown(text)}</h4>`);
+        heading(4, text);
       }
       continue;
     }
@@ -74,7 +148,7 @@ export function markdownToHtml(markdown: string): string {
       flushBlockquote();
       const text = trimmed.replace(/^###\s+/, '').trim();
       if (text) {
-        result.push(`<h3>${processInlineMarkdown(text)}</h3>`);
+        heading(3, text);
       }
       continue;
     }
@@ -85,7 +159,7 @@ export function markdownToHtml(markdown: string): string {
       flushBlockquote();
       const text = trimmed.replace(/^##\s+/, '').trim();
       if (text) {
-        result.push(`<h2>${processInlineMarkdown(text)}</h2>`);
+        heading(2, text);
       }
       continue;
     }
@@ -96,7 +170,7 @@ export function markdownToHtml(markdown: string): string {
       flushBlockquote();
       const text = trimmed.replace(/^#\s+/, '').trim();
       if (text) {
-        result.push(`<h1>${processInlineMarkdown(text)}</h1>`);
+        heading(1, text);
       }
       continue;
     }
@@ -159,9 +233,7 @@ export function markdownToHtml(markdown: string): string {
       flushParagraph();
       flushList();
       flushBlockquote();
-      const alt = imageMatch[1];
-      const src = imageMatch[2];
-      result.push(`<figure><img src="${src}" alt="${alt}" loading="lazy" /><figcaption>${alt}</figcaption></figure>`);
+      result.push(renderImage(imageMatch[2], imageMatch[1]));
       continue;
     }
 
@@ -194,7 +266,7 @@ function processInlineMarkdown(text: string): string {
   // First, extract and protect all markdown links [text](url)
   text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, linkText, url) => {
     const placeholder = `{{LINK_PLACEHOLDER_${urlPlaceholders.length}}}`;
-    urlPlaceholders.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${linkText}</a>`);
+    urlPlaceholders.push(renderLink(url, linkText));
     return placeholder;
   });
   
@@ -204,7 +276,7 @@ function processInlineMarkdown(text: string): string {
     const cleanUrl = url.replace(/[.,;:!?)]+$/, '');
     const trailing = url.slice(cleanUrl.length);
     const placeholder = `{{LINK_PLACEHOLDER_${urlPlaceholders.length}}}`;
-    urlPlaceholders.push(`<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>`);
+    urlPlaceholders.push(renderLink(cleanUrl, cleanUrl));
     return placeholder + trailing;
   });
   
@@ -284,7 +356,6 @@ function decodeHtmlEntities(text: string): string {
   // Clean up any remaining formatting artifacts
   // IMPORTANT: Preserve newlines for markdown parsing!
   decoded = decoded
-    .replace(/[^\S\n]+/g, ' ') // Multiple spaces to single (but preserve newlines)
     .replace(/\n{3,}/g, '\n\n') // 3+ newlines to double
     .trim();
 
