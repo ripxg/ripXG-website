@@ -4,8 +4,7 @@
  *
  * Reads frontmatter directly from an MDX blog file and composes a tweet.
  * Tracks posted slugs in content/twitter-posted.json to prevent double-posting.
- * Fetches the OG image from ripxg.com and attaches it to the tweet via
- * Twitter's v1.1 media upload endpoint.
+ * Waits for the article to be live first, so X can build the link preview.
  *
  * Required env vars (OAuth 1.0a with Read+Write permissions):
  *   TWITTER_API_KEY
@@ -14,7 +13,7 @@
  *   TWITTER_ACCESS_SECRET
  *
  * Optional env vars:
- *   SKIP_IMAGE=1   — skip OG image fetch/upload, post text-only
+ *   REPLACE_TWEET_ID   — delete this tweet after posting the new one
  *
  * Usage:
  *   npx tsx scripts/post-to-twitter.ts content/blog/2026-03-10-my-post.mdx
@@ -27,11 +26,8 @@ import matter from 'gray-matter';
 import crypto from 'crypto';
 
 const DRY_RUN = process.argv.includes('--dry-run');
-const SKIP_IMAGE = !!process.env.SKIP_IMAGE;
 const POSTED_FILE = path.join(process.cwd(), 'content', 'twitter-posted.json');
 const MAX_TWEET_LENGTH = 280;
-const OG_BASE_URL = 'https://ripxg.com/og';
-const MEDIA_UPLOAD_URL = 'https://upload.twitter.com/1/media/upload.json';
 
 // ─── Twitter OAuth 1.0a ──────────────────────────────────────────────────────
 
@@ -79,92 +75,50 @@ function oauthSign(method: string, url: string, params: Record<string, string>):
   );
 }
 
-// ─── OG Image: fetch + upload ────────────────────────────────────────────────
+// ─── Live page check ─────────────────────────────────────────────────────────
+
+const LIVE_TIMEOUT_MS = 10 * 60_000;
+const LIVE_POLL_MS = 15_000;
 
 /**
- * Fetch the OG image for a blog post from ripxg.com/og.
- * Returns the image buffer and content type on success, or null on failure.
+ * X reads the link preview from the page once, as the tweet goes out. Wait until
+ * the deployment is live and both the page and its card image load.
  */
-async function fetchOgImage(
-  title: string,
-  summary: string,
-): Promise<{ buffer: Buffer; contentType: string } | null> {
-  const ogUrl =
-    OG_BASE_URL +
-    '?title=' +
-    encodeURIComponent(title) +
-    '&description=' +
-    encodeURIComponent(summary);
-
-  console.log(`🖼  Fetching OG image: ${ogUrl}`);
-
-  try {
-    const res = await fetch(ogUrl, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) {
-      console.warn(`⚠️  OG image fetch failed (HTTP ${res.status}) — will post without image`);
-      return null;
+async function waitForPreview(url: string): Promise<void> {
+  const deadline = Date.now() + LIVE_TIMEOUT_MS;
+  for (;;) {
+    const problem = await previewProblem(url);
+    if (!problem) {
+      console.log(`✅ Page and preview image are live: ${url}`);
+      return;
     }
-    const contentType = res.headers.get('content-type') ?? 'image/png';
-    const arrayBuffer = await res.arrayBuffer();
-    return { buffer: Buffer.from(arrayBuffer), contentType };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`⚠️  OG image fetch error: ${msg} — will post without image`);
-    return null;
+    if (Date.now() > deadline) {
+      throw new Error(`Not posting, the link preview never became ready (${problem})`);
+    }
+    console.log(`⏳ Waiting for the page to go live (${problem})`);
+    await new Promise((resolve) => setTimeout(resolve, LIVE_POLL_MS));
   }
 }
 
-/**
- * Upload binary image data to Twitter's v1.1 media upload endpoint.
- * OAuth signing uses an EMPTY params object (multipart body is excluded
- * from the OAuth signature base string per spec).
- * Returns the media_id_string on success, or null on failure.
- */
-async function uploadMediaToTwitter(
-  buffer: Buffer,
-  contentType: string,
-): Promise<string | null> {
-  // Sign with empty params — multipart body must NOT be included in signature
-  const authHeader = oauthSign('POST', MEDIA_UPLOAD_URL, {});
-
-  const formData = new FormData();
-  // Convert Buffer to Uint8Array for Blob compatibility across TS targets
-  formData.append('media', new Blob([new Uint8Array(buffer)], { type: contentType }), 'og-image.png');
-
+async function previewProblem(url: string): Promise<string | null> {
   try {
-    const res = await fetch(MEDIA_UPLOAD_URL, {
-      method: 'POST',
-      headers: { Authorization: authHeader },
-      body: formData,
-      signal: AbortSignal.timeout(30_000),
-    });
-
-    if (!res.ok) {
-      const err = await res.text();
-      console.warn(`⚠️  Media upload failed (HTTP ${res.status}): ${err} — will post without image`);
-      return null;
-    }
-
-    const json = (await res.json()) as { media_id_string: string };
-    console.log(`✅ Media uploaded — id: ${json.media_id_string}`);
-    return json.media_id_string;
+    const page = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!page.ok) return `page returned HTTP ${page.status}`;
+    const image = (await page.text()).match(/<meta name="twitter:image" content="([^"]+)"/)?.[1];
+    if (!image) return 'page has no twitter:image';
+    const res = await fetch(image.replace(/&amp;/g, '&'), { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return `preview image returned HTTP ${res.status}`;
+    return res.headers.get('content-type')?.startsWith('image/') ? null : 'preview image is not an image';
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`⚠️  Media upload error: ${msg} — will post without image`);
-    return null;
+    return err instanceof Error ? err.message : String(err);
   }
 }
 
 // ─── Tweet posting ───────────────────────────────────────────────────────────
 
-async function postTweet(text: string, mediaId?: string): Promise<string> {
+async function postTweet(text: string): Promise<string> {
   const url = 'https://api.twitter.com/2/tweets';
   const authHeader = oauthSign('POST', url, {});
-
-  const body: Record<string, unknown> = { text };
-  if (mediaId) {
-    body.media = { media_ids: [mediaId] };
-  }
 
   const res = await fetch(url, {
     method: 'POST',
@@ -172,7 +126,7 @@ async function postTweet(text: string, mediaId?: string): Promise<string> {
       Authorization: authHeader,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ text }),
   });
 
   if (!res.ok) {
@@ -182,6 +136,14 @@ async function postTweet(text: string, mediaId?: string): Promise<string> {
 
   const json = (await res.json()) as { data: { id: string } };
   return json.data.id;
+}
+
+async function deleteTweet(id: string): Promise<void> {
+  const url = `https://api.twitter.com/2/tweets/${id}`;
+  const res = await fetch(url, { method: 'DELETE', headers: { Authorization: oauthSign('DELETE', url, {}) } });
+  if (!res.ok) {
+    throw new Error(`Could not delete tweet ${id} (HTTP ${res.status}): ${await res.text()}`);
+  }
 }
 
 // ─── Slug tracking ───────────────────────────────────────────────────────────
@@ -204,7 +166,12 @@ function markPosted(slug: string): void {
 
 // ─── Tweet composition ───────────────────────────────────────────────────────
 
-function composeTweet(summary: string, canonicalUrl: string): string {
+/** The bare domain redirects, and X's preview crawler may not follow that. */
+function liveUrl(canonicalUrl: string): string {
+  return canonicalUrl.trim().replace('https://ripxg.com/', 'https://www.ripxg.com/');
+}
+
+function composeTweet(summary: string, url: string): string {
   // Strip HTML entities and trailing ellipsis markers
   const cleanSummary = summary
     .replace(/\[&hellip;\]/g, '')
@@ -215,8 +182,6 @@ function composeTweet(summary: string, canonicalUrl: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Normalize to www. — Twitter's card crawler may not follow the non-www 307 redirect
-  const url = canonicalUrl.trim().replace('https://ripxg.com/', 'https://www.ripxg.com/');
   const separator = '\n\n';
   const maxSummaryLength = MAX_TWEET_LENGTH - url.length - separator.length;
 
@@ -233,7 +198,6 @@ function composeTweet(summary: string, canonicalUrl: string): string {
 async function main(): Promise<void> {
   console.log('🐦 Twitter/X Blog Poster\n');
   if (DRY_RUN) console.log('  [DRY RUN — no tweets will be posted]\n');
-  if (SKIP_IMAGE) console.log('  [SKIP_IMAGE set — OG image upload disabled]\n');
 
   // Get file path from args (first non-flag arg)
   const filePath = process.argv.slice(2).find((a) => !a.startsWith('--'));
@@ -264,7 +228,6 @@ async function main(): Promise<void> {
   const raw = fs.readFileSync(absPath, 'utf-8');
   const { data: fm } = matter(raw);
 
-  const title: string | undefined = fm.title;
   const summary: string | undefined = fm.summary;
   const canonicalUrl: string | undefined = fm.canonical_url;
 
@@ -287,58 +250,36 @@ async function main(): Promise<void> {
     }
   }
 
+  const url = liveUrl(canonicalUrl);
+
   // Compose tweet - use custom tweet field if present, otherwise auto-compose
   const customTweet: string | undefined = fm.tweet;
   const tweetText = customTweet
-    ? `${customTweet.trim()}\n\n${canonicalUrl}`
-    : composeTweet(summary, canonicalUrl);
+    ? `${customTweet.trim()}\n\n${url}`
+    : composeTweet(summary, url);
   console.log(`📝 Tweet (${tweetText.length} chars)${customTweet ? ' [custom]' : ''}:\n`);
   console.log('─'.repeat(60));
   console.log(tweetText);
   console.log('─'.repeat(60) + '\n');
-
-  // OG image
-  const ogTitle = title ?? slug;
-  const ogDescription = summary;
-  const ogUrl =
-    OG_BASE_URL +
-    '?title=' +
-    encodeURIComponent(ogTitle) +
-    '&description=' +
-    encodeURIComponent(ogDescription);
-
-  if (SKIP_IMAGE) {
-    console.log('🖼  OG image: skipped (SKIP_IMAGE set)');
-  } else if (DRY_RUN) {
-    console.log(`🖼  OG image (dry run — would fetch): ${ogUrl}`);
-    console.log('📤 Media upload (dry run — would upload to Twitter v1.1 media endpoint)');
-  }
 
   if (DRY_RUN) {
     console.log('\n⏭ Dry run — not posted');
     return;
   }
 
-  // Fetch and upload OG image (best-effort — falls back to text-only on error)
-  let mediaId: string | undefined;
-  if (!SKIP_IMAGE) {
-    const image = await fetchOgImage(ogTitle, ogDescription);
-    if (image) {
-      const id = await uploadMediaToTwitter(image.buffer, image.contentType);
-      if (id) mediaId = id;
-    }
-  }
-
-  if (mediaId) {
-    console.log(`📎 Attaching media_id: ${mediaId}`);
-  } else if (!SKIP_IMAGE) {
-    console.log('📎 No media attached — posting text-only');
-  }
+  await waitForPreview(url);
 
   // Post
-  const tweetId = await postTweet(tweetText, mediaId);
+  const tweetId = await postTweet(tweetText);
   const tweetUrl = `https://x.com/rip_xg/status/${tweetId}`;
   console.log(`\n✅ Posted: ${tweetUrl}`);
+
+  // Only remove the old tweet once its replacement is up
+  const replaceId = process.env.REPLACE_TWEET_ID?.trim();
+  if (replaceId) {
+    await deleteTweet(replaceId);
+    console.log(`🗑 Deleted the tweet it replaces: ${replaceId}`);
+  }
 
   // Track
   markPosted(slug);
