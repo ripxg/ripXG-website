@@ -53,10 +53,10 @@ export default function HomePage() {
         <div className="wrap grid items-center gap-12 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-2 lg:gap-16">
           <div>
             <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Put AI agents in production without losing control of them
+              Control your own AI
             </h1>
             <p className="mt-6 max-w-[55ch] text-pretty text-lg leading-relaxed text-purple-100">
-              I’m Jeff Chau. I work with engineering and operations teams across ASEAN on observability, and I build
+              I’m Jeff Chau. I work with engineering and operations teams across APAC on observability, and I build
               and run AI agents myself. I write about what it takes to trust them: evals, guardrails and seeing what
               they do.
             </p>
