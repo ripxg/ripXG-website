@@ -10,13 +10,13 @@ export const dynamic = 'force-static';
 
 /**
  * Full-article feed for Substack's importer (Settings > Import/Export > Import posts).
- * Older posts were copied to Substack by hand, so listing them here would import them twice.
+ * Posts up to this date were copied to Substack by hand, so listing them would import them twice.
  */
-const FIRST_POST_DATE = '2026-12-31';
+const LAST_HAND_COPIED_DATE = '2026-04-17';
 
 export async function GET() {
   const items = getBlogPosts()
-    .filter((post) => post.published && post.date >= FIRST_POST_DATE)
+    .filter((post) => post.published && post.date > LAST_HAND_COPIED_DATE)
     .map((post) => {
       const link = `${SITE_URL}/blog/${post.slug}`;
       const file = path.join(process.cwd(), 'content', 'blog', `${post.slug}.mdx`);
