@@ -16,13 +16,21 @@ export async function sendLeadEmail(params: LeadEmailParams): Promise<void> {
   if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
     throw new Error('EmailJS is not configured for this deployment');
   }
+  // The saved EmailJS template prints use_cases but has no message field, so
+  // the visitor's text goes in there too. Undo this if the template gains one.
+  const useCasesWithMessage = [
+    params.useCases.join(', '),
+    params.message?.trim() && `Message: ${params.message.trim()}`,
+  ]
+    .filter(Boolean)
+    .join(' | ');
   await emailjs.send(
     SERVICE_ID,
     TEMPLATE_ID,
     {
       name: params.name || 'Anonymous',
       email: params.email,
-      use_cases: params.useCases.join(', '),
+      use_cases: useCasesWithMessage,
       message: params.message || '',
     },
     PUBLIC_KEY

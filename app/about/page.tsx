@@ -4,7 +4,7 @@ import { LINKS, pageMetadata, personJsonLd } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata(
   'About Jeff Chau',
-  'Jeff Chau works in observability across ASEAN and writes about AI control, evals and guardrails.',
+  'Jeff Chau works in observability across APAC and writes about AI control, evals and guardrails.',
   '/about'
 );
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
       <div className="mt-8 grid gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20">
         <div className="max-w-[65ch] space-y-5 text-pretty text-lg leading-relaxed">
           <p>
-            I spend my days with SRE, platform and application teams across ASEAN, talking about what is running in
+            I spend my days with SRE, platform and application teams across APAC, talking about what is running in
             production and how they know it works. Lately most of those conversations are about AI: how to get an agent
             past the pilot, and how to prove it is doing the right thing.
           </p>
