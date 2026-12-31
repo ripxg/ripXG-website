@@ -1,5 +1,5 @@
 import { getBlogPosts } from '@/lib/blog';
-
+import { escapeXml } from '@/lib/feed';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -40,13 +40,4 @@ ${items}
       'Content-Type': 'application/rss+xml; charset=utf-8',
     },
   });
-}
-
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
 }
