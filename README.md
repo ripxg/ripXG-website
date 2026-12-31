@@ -51,6 +51,16 @@ content/
     *   `canonical_url`: Must match the final URL path (e.g., `https://ripxg.com/blog/YYYY-MM-DD-slug`).
 4.  **Validation:** The pre-commit hook automatically validates formatting and canonical URLs. Ensure your `canonical_url` matches your filename to avoid build failures.
 
+## Sending New Posts to Substack
+
+`/substack.xml` is a full-article feed of published posts dated after 17 April 2026, for Substack's importer. Substack has no publishing API, so after a post is live:
+
+1.  In Substack, open Settings > Import/Export > Import posts.
+2.  Paste `https://www.ripxg.com/substack.xml` and import.
+3.  Check the imported post, then choose to email it to subscribers. Importing alone may not email anyone.
+
+Don't change a post's filename after importing it: the feed identifies posts by URL, so a renamed post could import again.
+
 ## WordPress Migration
 
 Posts are migrated from `blog.ripxg.com` using the WordPress REST API.
